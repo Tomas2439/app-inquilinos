@@ -409,13 +409,13 @@ export default function App() {
                       + Nueva factura
                     </button>
                     <button
-                      style={styles.botonSecundario}
+                      style={styles.botonEditar}
                       onClick={() => setEditandoProp(true)}
                     >
                       Editar propiedad
                     </button>
                     <button
-                      style={styles.botonPeligro}
+                      style={styles.botonEliminar}
                       onClick={() => {
                         if (confirm(`¿Eliminar "${propiedadActual.nombre}" y todas sus facturas?`)) {
                           eliminarPropiedad(propiedadActual.id);
@@ -523,8 +523,62 @@ function FontStyles() {
         --wine: #7C2D3B;
         --gold: #B08A2E;
       }
+      @page {
+        margin: 15mm;
+      }
+
       @media print {
         .no-print { display: none !important; }
+
+        /* Todo el árbol de contenedores: sin restricciones de ancho ni padding */
+        html, body, body * {
+          background: white !important;
+          color: black !important;
+        }
+
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          max-width: none !important;
+        }
+
+        /* Aplanar todos los divs contenedores que Vite/React genera */
+        #root,
+        #root > div,
+        #root > div > main,
+        #root > div > div {
+          display: block !important;
+          width: 100% !important;
+          max-width: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          grid-template-columns: none !important;
+        }
+
+        /* El recibo ocupa toda la hoja */
+        .recibo-print {
+          max-width: 100% !important;
+          width: 100% !important;
+          border: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          background: white !important;
+          box-sizing: border-box !important;
+        }
+
+        /* Tipografía un poco más grande para que llene bien la hoja */
+        .recibo-print * {
+          font-size: 13pt !important;
+        }
+
+        .recibo-print h2 {
+          font-size: 22pt !important;
+        }
+
+        .recibo-print td {
+          padding: 10px 0 !important;
+        }
       }
       button { font-family: inherit; cursor: pointer; }
       input, select { font-family: inherit; }
@@ -749,24 +803,24 @@ function VistaFactura({ factura, propiedad, onVolver, onEditar }) {
           ← Volver
         </button>
         <div style={{ display: "flex", gap: 8 }}>
-          <button style={styles.botonSecundario} onClick={onEditar}>
+          <button style={styles.botonEditar} onClick={onEditar}>
             Editar
           </button>
           {propiedad.email && (
             <a
               href={armarMailto(factura, propiedad)}
-              style={{ ...styles.botonSecundario, textDecoration: "none", display: "inline-block" }}
+              style={{ ...styles.botonMail, textDecoration: "none", display: "inline-block" }}
             >
               Enviar por mail
             </a>
           )}
-          <button style={styles.botonPrimario} onClick={() => window.print()}>
+          <button style={styles.botonEliminar} onClick={() => window.print()}>
             Imprimir / PDF
           </button>
         </div>
       </div>
 
-      <div style={styles.recibo}>
+      <div style={styles.recibo} className="recibo-print">
         <div style={styles.reciboHeader}>
           <div style={styles.eyebrow}>Factura de alquiler</div>
           <h2 style={styles.h2}>
@@ -974,11 +1028,13 @@ const styles = {
     background: "none",
   },
   estadoPagado: {
-    color: "var(--forest)",
+    background: "var(--forest)",
+    color: "#FCFAF4",
     borderColor: "var(--forest)",
   },
   estadoPendiente: {
-    color: "var(--gold)",
+    background: "var(--gold)",
+    color: "#FCFAF4",
     borderColor: "var(--gold)",
   },
   link: {
@@ -1013,6 +1069,33 @@ const styles = {
     borderRadius: 3,
     padding: "9px 16px",
     fontSize: 14,
+  },
+  botonEditar: {
+    background: "var(--gold)",
+    color: "#FCFAF4",
+    border: "none",
+    borderRadius: 3,
+    padding: "9px 16px",
+    fontSize: 14,
+    fontWeight: 500,
+  },
+  botonEliminar: {
+    background: "var(--wine)",
+    color: "#FCFAF4",
+    border: "none",
+    borderRadius: 3,
+    padding: "9px 16px",
+    fontSize: 14,
+    fontWeight: 500,
+  },
+  botonMail: {
+    background: "var(--forest)",
+    color: "#FCFAF4",
+    border: "none",
+    borderRadius: 3,
+    padding: "9px 16px",
+    fontSize: 14,
+    fontWeight: 500,
   },
   formPropiedad: {
     display: "flex",
