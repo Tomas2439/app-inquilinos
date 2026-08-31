@@ -1,0 +1,8 @@
+/* Reset mínimo — el diseño completo está en App.jsx (inline styles + FontStyles) */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
